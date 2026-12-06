@@ -38,10 +38,10 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:22px}
 <header><h1>Mon Assiette 🌿</h1><p>Manger sainement, simplement.</p></header>
 <main>
 <nav id="nav">
-<button class="active" data-tab="frigo">🥕 Mon frigo</button>
-<button data-tab="courses">🛒 Mes courses</button>
-<button data-tab="recettes">🍽️ Recettes</button>
-<button data-tab="favoris">❤️ Favoris</button>
+<button type="button" class="active" data-tab="frigo">🥕 Mon frigo</button>
+<button type="button" data-tab="courses">🛒 Mes courses</button>
+<button type="button" data-tab="recettes">🍽️ Recettes</button>
+<button type="button" data-tab="favoris">❤️ Favoris</button>
 </nav>
 <section id="frigo" class="tab">
  <div class="panel">
@@ -81,7 +81,11 @@ let inventory=get("ma-inventory"), courses=get("ma-courses"), favorites=get("ma-
 const save=()=>{localStorage.setItem("ma-inventory",JSON.stringify(inventory));localStorage.setItem("ma-courses",JSON.stringify(courses));localStorage.setItem("ma-favorites",JSON.stringify(favorites));render()};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function showTab(id){document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("hidden",x.id!==id));document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.tab===id))}
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+document.getElementById("nav").addEventListener("click", function(e) {
+  const button = e.target.closest("button[data-tab]");
+  if (!button) return;
+  showTab(button.dataset.tab);
+});
 document.getElementById("ingredientForm").onsubmit=e=>{e.preventDefault();inventory.push({id:crypto.randomUUID(),name:ingredientName.value.trim(),category:ingredientCategory.value,qty:ingredientQty.value.trim(),expiry:ingredientExpiry.value});e.target.reset();save()};
 document.getElementById("courseForm").onsubmit=e=>{e.preventDefault();courses.push({id:crypto.randomUUID(),name:courseName.value.trim(),checked:false});e.target.reset();save()};
 function renderInventory(){const root=document.getElementById("inventoryList");root.innerHTML="";Object.keys(cats).forEach(cat=>{const items=inventory.filter(x=>x.category===cat);const wrap=document.createElement("div");wrap.className="category";wrap.innerHTML=`<div class="category-title">${cats[cat]} ${cat} <span class="small">(${items.length})</span></div>`;if(!items.length){wrap.innerHTML+=`<div class="small">Aucun ingrédient</div>`}items.forEach(x=>{const div=document.createElement("div");div.className="item";const exp=x.expiry?` · À utiliser avant le ${new Date(x.expiry+"T12:00:00").toLocaleDateString("fr-FR")}`:"";div.innerHTML=`<div><strong>${esc(x.name)}</strong><div class="small">${esc(x.qty||"Quantité non précisée)}${exp}</div></div><button class="btn danger" data-remove="${x.id}">Retirer</button>`;wrap.append(div)});root.append(wrap)});root.querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{inventory=inventory.filter(x=>x.id!==b.dataset.remove);save()})}
