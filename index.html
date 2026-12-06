@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#e7f0e7">
+<meta name="description" content="Mon Assiette — organise tes ingrédients, tes courses et tes recettes.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Mon Assiette 🌿</title>
+<style>
+:root{--green:#47745b;--pale:#e7f0e7;--ink:#24352b;--muted:#6d7b71;--line:#e4e9e4;--bg:#fbfcfa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--pale);padding:24px max(18px,calc((100% - 760px)/2));}
+h1{margin:0;color:#365d47;font-size:27px}header p{margin:5px 0 0;color:#52735d}
+main{max-width:760px;margin:auto;padding:16px}
+nav{display:flex;gap:7px;overflow:auto;padding:4px 0 14px}
+nav button,.btn{border:0;border-radius:12px;padding:10px 13px;background:#edf1ed;color:var(--ink);font-weight:600;white-space:nowrap;cursor:pointer}
+nav button.active,.primary{background:var(--green);color:white}
+.panel,.card{background:white;border:1px solid var(--line);border-radius:17px;padding:16px;margin:10px 0}
+h2{font-size:20px;margin:4px 0 12px}h3{font-size:16px;margin:0 0 8px}
+label{display:block;font-size:13px;color:var(--muted);margin:8px 0 4px}
+input,select{width:100%;padding:11px;border:1px solid #dce4dc;border-radius:10px;background:white;font:inherit;color:var(--ink)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:9px}.form-actions{display:flex;gap:8px;margin-top:12px}
+.form-actions button{flex:1}
+.category{margin:14px 0}.category-title{display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:7px}
+.item{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:10px 0;gap:10px}
+.small{font-size:12px;color:var(--muted)}.danger{background:#fff0ee;color:#a33}.ghost{background:transparent;color:var(--muted);padding:7px}
+.chip{display:inline-block;background:#edf4ed;color:#41694f;border-radius:20px;padding:4px 9px;font-size:12px;margin:2px}
+.hidden{display:none!important}.empty{color:var(--muted);padding:15px 0}
+.recipe{border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.recipe-top{display:flex;justify-content:space-between;gap:10px}.recipe p{margin:6px 0}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:22px}
+@media(max-width:520px){.row{grid-template-columns:1fr 1fr}.form-actions{flex-direction:column}}
+</style>
+</head>
+<body>
+<header><h1>Mon Assiette 🌿</h1><p>Manger sainement, simplement.</p></header>
+<main>
+<nav id="nav">
+<button class="active" data-tab="frigo">🥕 Mon frigo</button>
+<button data-tab="courses">🛒 Mes courses</button>
+<button data-tab="recettes">🍽️ Recettes</button>
+<button data-tab="favoris">❤️ Favoris</button>
+</nav>
+<section id="frigo" class="tab">
+ <div class="panel">
+  <h2>Mon inventaire</h2>
+  <p class="small">Ajoute ce que tu as chez toi et classe chaque aliment.</p>
+  <form id="ingredientForm">
+   <label for="ingredientName">Ingrédient</label><input id="ingredientName" required placeholder="Ex. carottes">
+   <div class="row">
+    <div><label for="ingredientCategory">Catégorie</label><select id="ingredientCategory">
+     <option>Féculents</option><option>Protéines</option><option>Légumes</option><option>Fruits</option><option>Fruits à coque</option><option>Autres</option>
+    </select></div>
+    <div><label for="ingredientQty">Quantité (facultatif)</label><input id="ingredientQty" placeholder="Ex. 500 g"></div>
+   </div>
+   <label for="ingredientExpiry">Date de péremption (facultatif)</label><input id="ingredientExpiry" type="date">
+   <div class="form-actions"><button class="btn primary" type="submit">＋ Ajouter au frigo</button></div>
+  </form>
+ </div>
+ <div id="inventoryList"></div>
+</section>
+<section id="courses" class="tab hidden">
+ <div class="panel"><h2>Ma liste de courses</h2>
+ <form id="courseForm"><label for="courseName">Produit à acheter</label><div class="row"><input id="courseName" required placeholder="Ex. brocolis"><button class="btn primary">Ajouter</button></div></form>
+ <div id="courseList"></div></div>
+</section>
+<section id="recettes" class="tab hidden">
+ <div class="panel"><h2>Idées de recettes</h2><p class="small">Suggestions de démonstration. Les recettes et valeurs nutritionnelles sont indicatives et devront être vérifiées selon les ingrédients utilisés.</p>
+ <label for="servings">Nombre de personnes</label><select id="servings"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
+ <div id="recipeList"></div></div>
+</section>
+<section id="favoris" class="tab hidden"><div class="panel"><h2>Mes recettes préférées ❤️</h2><div id="favoriteList"></div></div></section>
+</main>
+<footer>Mon Assiette · Prototype gratuit · Données enregistrées sur cet appareil</footer>
+<script>
+const cats={"Féculents":"🍚","Protéines":"🍗","Légumes":"🥦","Fruits":"🍓","Fruits à coque":"🥜","Autres":"🧂"};
+const get=(k,d=[])=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+let inventory=get("ma-inventory"), courses=get("ma-courses"), favorites=get("ma-favorites");
+const save=()=>{localStorage.setItem("ma-inventory",JSON.stringify(inventory));localStorage.setItem("ma-courses",JSON.stringify(courses));localStorage.setItem("ma-favorites",JSON.stringify(favorites));render()};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function showTab(id){document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("hidden",x.id!==id));document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.tab===id))}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+document.getElementById("ingredientForm").onsubmit=e=>{e.preventDefault();inventory.push({id:crypto.randomUUID(),name:ingredientName.value.trim(),category:ingredientCategory.value,qty:ingredientQty.value.trim(),expiry:ingredientExpiry.value});e.target.reset();save()};
+document.getElementById("courseForm").onsubmit=e=>{e.preventDefault();courses.push({id:crypto.randomUUID(),name:courseName.value.trim(),checked:false});e.target.reset();save()};
+function renderInventory(){const root=document.getElementById("inventoryList");root.innerHTML="";Object.keys(cats).forEach(cat=>{const items=inventory.filter(x=>x.category===cat);const wrap=document.createElement("div");wrap.className="category";wrap.innerHTML=`<div class="category-title">${cats[cat]} ${cat} <span class="small">(${items.length})</span></div>`;if(!items.length){wrap.innerHTML+=`<div class="small">Aucun ingrédient</div>`}items.forEach(x=>{const div=document.createElement("div");div.className="item";const exp=x.expiry?` · À utiliser avant le ${new Date(x.expiry+"T12:00:00").toLocaleDateString("fr-FR")}`:"";div.innerHTML=`<div><strong>${esc(x.name)}</strong><div class="small">${esc(x.qty||"Quantité non précisée)}${exp}</div></div><button class="btn danger" data-remove="${x.id}">Retirer</button>`;wrap.append(div)});root.append(wrap)});root.querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{inventory=inventory.filter(x=>x.id!==b.dataset.remove);save()})}
+function renderCourses(){const root=document.getElementById("courseList");root.innerHTML=courses.length?"":"<p class='empty'>Ta liste de courses est vide.</p>";courses.forEach(x=>{const div=document.createElement("div");div.className="item";div.innerHTML=`<label style="margin:0;display:flex;align-items:center;gap:9px;color:var(--ink)"><input type="checkbox" style="width:auto" ${x.checked?"checked":""}> <span style="${x.checked?"text-decoration:line-through;color:#89958b":""}">${esc(x.name)}</span></label><button class="btn danger">Retirer</button>`;div.querySelector("input").onchange=e=>{x.checked=e.target.checked;save()};div.querySelector("button").onclick=()=>{courses=courses.filter(y=>y.id!==x.id);save()};root.append(div)})}
+const recipes=[
+{id:"bowl",name:"Bowl poulet, riz et courgettes",time:20,items:["Poulet","Riz","Courgettes"],kcal:480,p:39,c:52,f:11},
+{id:"omelette",name:"Omelette, tomates et pâtes",time:15,items:["Œufs","Tomates","Pâtes"],kcal:430,p:25,c:48,f:14},
+{id:"saumon",name:"Saumon, quinoa et brocolis",time:20,items:["Saumon","Quinoa","Brocolis"],kcal:510,p:34,c:46,f:19}
+];
+function renderRecipes(){const root=document.getElementById("recipeList");root.innerHTML="";let n=Number(document.getElementById("servings").value);recipes.forEach(r=>{let have=r.items.every(i=>inventory.some(x=>x.name.toLowerCase()===i.toLowerCase()));let fav=favorites.includes(r.id);let div=document.createElement("article");div.className="recipe";div.innerHTML=`<div class="recipe-top"><strong>${r.name}</strong><button class="btn ghost" aria-label="Favori">${fav?"❤️":"♡"}</button></div><p><span class="chip">⏱ ${r.time} min</span><span class="chip">${have?"Tout disponible":"Ingrédients à vérifier"}</span></p><p class="small">Pour ${n} personne(s) · Ingrédients : ${r.items.join(", ")}</p><p><strong>${r.kcal*n} kcal</strong> <span class="small">pour ${n} personne(s) au total, estimation</span></p><p class="small">Par personne : protéines ${r.p} g · glucides ${r.c} g · lipides ${r.f} g</p><p class="small">Pour ${n} personnes : ${r.items.map(i=>`${i} (quantité à définir selon la recette)`).join(" · ")}</p>`;div.querySelector("button").onclick=()=>{favorites=fav?favorites.filter(x=>x!==r.id):[...favorites,r.id];save()};root.append(div)})}
+document.getElementById("servings").onchange=renderRecipes;
+function renderFavorites(){let root=document.getElementById("favoriteList");let chosen=recipes.filter(r=>favorites.includes(r.id));root.innerHTML=chosen.length?chosen.map(r=>`<div class="item"><strong>${r.name}</strong><span class="chip">${r.time} min</span></div>`).join(""):"<p class='empty'>Aucun favori pour le moment. Ajoute un cœur dans l'espace Recettes.</p>"}
+function render(){renderInventory();renderCourses();renderRecipes();renderFavorites()}
+render();
+if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("./sw.js").catch(()=>{});
+</script>
+</body></html>
