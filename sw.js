@@ -1,5 +1,5 @@
 
-const CACHE = 'mon-assiette-v2';
+const CACHE = 'mon-assiette-v3';
 const FILES = [
   './',
   './index.html',
