@@ -51,7 +51,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:22px}
    <label for="ingredientName">Ingrédient</label><input id="ingredientName" required placeholder="Ex. carottes">
    <div class="row">
     <div><label for="ingredientCategory">Catégorie</label><select id="ingredientCategory">
-     <option>Féculents</option><option>Protéines</option><option>Légumes</option><option>Fruits</option><option>Fruits à coque</option><option>Autres</option>
+     <option>Féculents</option><option>Protéines</option><option>Légumineuses</option><option>Légumes</option><option>Fruits</option><option>Fruits à coque</option><option>Autres</option>
     </select></div>
     <div><label for="ingredientQty">Quantité (facultatif)</label><input id="ingredientQty" placeholder="Ex. 500 g"></div>
    </div>
@@ -75,7 +75,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:22px}
 </main>
 <footer>Mon Assiette · Prototype gratuit · Données enregistrées sur cet appareil</footer>
 <script>
-const cats={"Féculents":"🍚","Protéines":"🍗","Légumes":"🥦","Fruits":"🍓","Fruits à coque":"🥜","Autres":"🧂"};
+const cats={"Féculents":"🍚","Protéines":"🍗","Légumineuses":"🫘","Légumes":"🥦","Fruits":"🍓","Fruits à coque":"🥜","Autres":"🧂"};
 const get=(k,d=[])=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 let inventory=get("ma-inventory"), courses=get("ma-courses"), favorites=get("ma-favorites");
 const save=()=>{localStorage.setItem("ma-inventory",JSON.stringify(inventory));localStorage.setItem("ma-courses",JSON.stringify(courses));localStorage.setItem("ma-favorites",JSON.stringify(favorites));render()};
